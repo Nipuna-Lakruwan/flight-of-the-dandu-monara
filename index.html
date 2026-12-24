@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flight of the Dandu Monara</title>
+<meta name="description" content="Fly King Ravana's wooden peacock over the real map of Sri Lanka, find its eleven lost feathers, and hear the old story at each place.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;600;800&family=Gemunu+Libre:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--dye:#10245c;--deep:#0b1743;--wax:#f8ebc6;--gold:#f0b02e;--red:#c2382f;--teal:#17989a;--ui:"Gemunu Libre",system-ui,sans-serif;--tx:"Abhaya Libre",Georgia,serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--wax);font:500 20px/1.4 var(--tx);overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1;text-wrap:balance}
+button{font:700 20px/1 var(--ui);color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px;touch-action:manipulation}button:focus-visible{outline:3px solid var(--wax);outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.5}
+.go{background:var(--gold);color:#2a1505;min-height:52px;padding:0 28px;font-size:23px;border-radius:26px}.go:hover{background:#ffc64d}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.cloth{height:24px;background:radial-gradient(circle at 50% 0,var(--gold) 0 5px,var(--wax) 5px 7px,var(--teal) 7px 14px,var(--wax) 14px 16px,#0000 16.5px) 0 0/34px 17px repeat-x,radial-gradient(circle at 50% 0,var(--red) 0 14px,var(--wax) 14px 16px,#0000 16.5px) 17px 0/34px 17px repeat-x}
+#load,#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 clamp(20px,6vw,96px)}
+#load{background:var(--dye);align-items:flex-start}#bar{width:min(340px,70vw);height:8px;border-radius:4px;background:#ffffff26;overflow:hidden}#bar i{display:block;height:100%;width:6%;background:var(--gold);transition:width .3s}
+#title{background:linear-gradient(90deg,#0b1743b0,#0b174300 62%);align-items:flex-start;text-shadow:0 2px 18px #0b174399}#title h1{font-size:clamp(50px,8.4vw,116px);line-height:.86;max-width:6.4em}#title .si{font-size:clamp(26px,3.4vw,42px);font-weight:600;color:var(--gold);line-height:1.2}#title p{max-width:25em;font-size:22px;line-height:1.32}#title .go{text-shadow:none}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 8px #0b1743d0}#hud button{pointer-events:auto}
+#feath{position:absolute;left:22px;top:16px;font:700 30px/1 var(--ui);display:flex;align-items:center;gap:9px}#feath small{font-size:18px;font-weight:500}
+#tools{position:absolute;right:12px;top:8px;display:flex}#tools button{width:48px;padding:0;display:grid;place-items:center;filter:drop-shadow(0 1px 4px #0b1743)}
+#hint{position:absolute;left:50%;top:76px;translate:-50% 0;text-align:center;font-size:21px;line-height:1.25;width:min(560px,calc(100vw - 40px));text-wrap:balance}
+#prog{position:absolute;left:50%;top:22px;translate:-50% 0;width:min(280px,38vw);height:30px;border-radius:15px;background:#0b1743b8;overflow:hidden}#prog i{position:absolute;inset:0 auto 0 0;background:var(--teal);transition:width .3s}#prog span{position:relative;display:block;text-align:center;font:700 18px/30px var(--ui)}
+#low{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;align-items:center;gap:16px}#wind{width:190px;height:12px;border-radius:6px;background:#0b1743b8;overflow:hidden}#wind i{display:block;height:100%;background:var(--gold)}
+#bAuto{background:#0b1743b8;border-radius:22px;padding:0 18px;font-size:18px}#bAuto kbd{font:inherit;opacity:.7;margin-left:8px}#bAuto[aria-pressed=true]{background:var(--teal)}
+#bBoost{display:none;width:96px;height:96px;border-radius:50%;background:var(--gold);color:#2a1505;position:absolute;right:20px;bottom:22px;font-size:18px;line-height:1.05;text-shadow:none;touch-action:none;opacity:.94}.touch #bBoost{display:block}.touch #low{justify-content:flex-start;left:20px;right:130px;flex-wrap:wrap;gap:10px}.touch #bAuto kbd{display:none}.touch #wind{width:140px}
+#mark{position:absolute;left:0;top:0;width:0;height:0;font:700 20px/1.05 var(--ui);white-space:nowrap;text-align:center}#mark>*{position:absolute}#mark svg{left:-13px;top:-13px}#mark b,#mark span{left:0;translate:-50% 0}#mark b{bottom:36px}#mark span{bottom:17px;font-weight:500;font-size:18px}#mark.off b{bottom:auto;top:18px}#mark.off span{bottom:auto;top:38px}#mark.sm svg{opacity:.75;scale:.7}
+#card{position:absolute;left:0;right:0;top:25%;text-align:center;opacity:0;padding:0 18px}#card h2{font-size:clamp(44px,7.4vw,92px)}#card p{font-size:clamp(24px,3vw,36px);font-weight:600;color:var(--gold)}#card.on{animation:cd 4.6s}@keyframes cd{0%{opacity:0;translate:0 14px}12%,70%{opacity:1;translate:0}100%{opacity:0}}
+#toast{position:absolute;left:22px;top:66px;width:min(330px,calc(100vw - 44px));background:var(--wax);color:#241b4a;text-shadow:none;padding:13px 17px;border-radius:14px;line-height:1.25;opacity:0;translate:-16px 0;transition:.4s}#toast.on{opacity:1;translate:0}#toast b{display:block;font:700 21px/1.1 var(--ui);color:var(--red)}
+#help{position:absolute;left:50%;bottom:86px;translate:-50% 0;text-align:center;width:min(600px,90vw);font-size:21px;line-height:1.3;text-wrap:balance}.touch #help .k,#help .t{display:none}.touch #help .t{display:inline}.touch #help{bottom:150px}
+#stick{position:fixed;width:140px;height:140px;margin:-70px;border-radius:50%;border:3px solid #f8ebc670;pointer-events:none}#stick div{position:absolute;inset:43px;border-radius:50%;background:#f8ebc6c0}
+#cap{position:fixed;left:50%;bottom:9vh;translate:-50% 0;width:min(820px,90vw);text-align:center;font-size:clamp(24px,3.1vw,38px);font-weight:600;line-height:1.18;opacity:0;transition:opacity .5s;pointer-events:none;text-shadow:0 2px 14px #0b1743;text-wrap:balance}#cap.on{opacity:1}#cap small{display:block;font:500 17px/1.6 var(--ui);opacity:.8}.intro #hud>*{opacity:0}.tale #hud>*:not(#toast){opacity:0;pointer-events:none!important}.tale #hud button{pointer-events:none}
+#tale{position:fixed;left:clamp(16px,4vw,64px);bottom:clamp(16px,5vh,56px);width:min(480px,calc(100vw - 32px));background:var(--dye);padding:0 28px 24px;border-radius:0 0 20px 20px;display:grid;gap:11px;max-height:calc(100vh - 32px);overflow:auto;animation:up .7s}#tale .cloth,#sheet .cloth{margin:0 -28px 6px}@keyframes up{0%{opacity:0;translate:0 30px}}
+#tale h2,#sheet h2{font-size:42px}.kind{font:700 18px/1 var(--ui);color:var(--gold)}.wh{font-weight:600;font-size:20px;line-height:1.2;color:#9fd8d3}#tale .row{margin-top:6px}#tale .row span{font:500 18px/1 var(--ui)}
+#panel{position:fixed;inset:0;background:#0b1743a6;display:grid;place-items:center;padding:16px;z-index:4}#sheet{background:var(--dye);width:min(620px,100%);max-height:100%;overflow:auto;padding:0 28px 26px;border-radius:0 0 20px 20px;display:grid;gap:14px}#sheet section{display:grid;gap:7px;padding-top:18px;border-top:2px solid #f8ebc62e}#sheet h3{font-size:28px}.col{display:grid;justify-items:start;gap:4px}.col button:not(.go){margin-left:-14px}.big{font:500 19px/1.3 var(--ui)}.big b{font-size:34px;font-weight:700;color:var(--gold);margin-left:14px}.big b:first-child{margin-left:0}.cr{font:500 16px/1.35 var(--ui);opacity:.75}
+#sheet.wide{width:min(900px,100%);border-radius:20px;padding:0;overflow:auto}.mapw{display:grid;grid-template-columns:auto minmax(0,1fr)}.map{position:relative;height:min(860px,calc(100vh - 32px));aspect-ratio:580/944;background-size:100% 100%}.side{padding:34px 28px;display:grid;gap:14px;align-content:center;justify-items:start}
+.pin{position:absolute;padding:0;min-height:0;width:0;height:0;font:700 17px/1 var(--ui);overflow:visible}.pin i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:3px solid var(--wax);background:#10245cb0}.pin::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px}.pin span{position:absolute;left:18px;top:-9px;white-space:nowrap;text-shadow:0 0 4px #0b1743,0 0 4px #0b1743,0 0 7px #0b1743}.pin.lt span{left:auto;right:18px}.pin.got i{background:radial-gradient(circle,#0b1743 0 3px,var(--teal) 3px 6px,var(--gold) 6px)}.pin.sel i{border-color:var(--gold);box-shadow:0 0 0 4px var(--red)}.dot{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--wax)}.me{position:absolute}.me u{position:absolute;left:-10px;top:-13px;width:20px;height:26px;background:var(--red);clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+@media(max-width:760px){#title{background:linear-gradient(0deg,#0b1743d0,#0b174300 78%);justify-content:flex-end;padding-bottom:7vh}.mapw{grid-template-columns:1fr}.map{height:auto;width:100%}.side{padding:20px 22px 24px}.pin{font-size:15px}#prog{top:62px}#hint{top:102px;font-size:19px}#toast{top:150px}#tale{left:16px}#tale h2,#sheet h2{font-size:34px}body{font-size:19px}}
+@media(max-height:520px){#tale{width:min(640px,calc(100vw - 32px));gap:7px}#tale h2{font-size:30px}body{font-size:18px}#title h1{font-size:54px}#title{gap:10px}}
+@media(prefers-reduced-motion:reduce){#card.on{animation-duration:4.6s;translate:0}#tale{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The sky over Sri Lanka"></canvas>
+<div id="hud" hidden>
+  <div id="feath"><svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true"><path d="M13 34V20" stroke="#f8ebc6" stroke-width="2.5"/><ellipse cx="13" cy="12" rx="12" ry="12" fill="#3e9a4d"/><ellipse cx="13" cy="13" rx="8" ry="8.5" fill="#f0b02e"/><ellipse cx="13" cy="14" rx="5" ry="5.5" fill="#10245c"/></svg><span><span id="fe">0</span> <small>of 11</small></span></div>
+  <div id="tools"><button id="bMap" aria-label="Map"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 7l7-3 8 3 7-3v17l-7 3-8-3-7 3zM10 4v17M18 7v17"/></svg></button><button id="bBook" aria-label="Book of stories"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M14 7C11 4 7 4 3 5v17c4-1 8-1 11 2 3-3 7-3 11-2V5c-4-1-8-1-11 2zM14 7v17"/></svg></button><button id="bPause" aria-label="Pause"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor"><path d="M6 4h5v18H6zM15 4h5v18h-5z"/></svg></button></div>
+  <div id="prog" hidden><i></i><span></span></div><div id="hint" hidden></div>
+  <div id="card"></div><div id="toast" role="status"></div>
+  <div id="mark" hidden><svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 2l9 20-9-5-9 5z" fill="#f0b02e" stroke="#10245c" stroke-width="2"/></svg><b></b><span></span></div>
+  <div id="help" hidden><span class="k">W and S to climb and dive, A and D to turn, or drag with the mouse. Hold Space to beat the wings.</span><span class="t">Drag anywhere to steer. Hold the gold button to beat the wings.</span></div>
+  <div id="low"><button id="bAuto" aria-pressed="false"><span>Let it fly</span><kbd>F</kbd></button><div id="wind" role="img" aria-label="Wind left for beating the wings"><i></i></div></div><button id="bBoost">Beat wings</button>
+</div>
+<div id="stick" hidden><div></div></div>
+<div id="cap"><span></span><small>Space or tap to skip</small></div>
+<div id="tale" role="dialog" aria-label="A story" hidden></div>
+<div id="title" hidden><div><h1>Flight of the Dandu Monara</h1><p class="si" lang="si">දඬු මොනරය</p></div><p id="tn">A wooden peacock has lost its tail. Fly it over the real island of Sri Lanka and find the eleven feathers, each one resting where an old story lives.</p><div class="row"><button class="go" id="go">Take off</button><button id="tb">Book of stories</button></div></div>
+<div id="panel" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="load"><h2 style="font-size:44px">Dandu Monara</h2><p id="ltext">Finding the wood</p><div id="bar"><i></i></div></div>
+<script>addEventListener('error',e=>{ if(!window.DM) document.getElementById('ltext').textContent='The game could not start in this browser. It needs WebGL 2 and an internet connection.'; },true);</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<!--code-->
+<script src="map.js"></script>
+<script src="world.js"></script>
+<script src="bird.js"></script>
+<script src="places.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+<!--/code-->
+</body>
+</html>

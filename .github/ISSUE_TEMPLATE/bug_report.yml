@@ -1,0 +1,44 @@
+name: Bug report
+description: Something is broken, slow or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say what you expected as well. A screenshot helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: place
+    attributes:
+      label: Where in the game?
+      options:
+        - Title screen or menus
+        - Flying between places
+        - Map or book of stories
+        - Lakegala
+        - Sigiriya
+        - Anuradhapura
+        - Rama’s bridge
+        - Jaffna
+        - Trincomalee
+        - Batticaloa
+        - Kandy
+        - Ella
+        - Rumassala
+        - Sri Pada and the ending
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: Windows laptop, Chrome 140
+    validations:
+      required: true
+  - type: dropdown
+    id: graphics
+    attributes:
+      label: Graphics setting
+      options: [Automatic, Light, Medium, High, Not sure]

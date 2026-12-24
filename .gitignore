@@ -1,0 +1,5 @@
+__pycache__/
+*.tmp.py
+_src/h.npy
+_src/map.png
+_src/view.png
